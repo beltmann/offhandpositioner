@@ -8,7 +8,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 
 ## DISCLAIMER - THIS MOD IS 100% VIBECODED
 
-![Offhand Positioner Configuration GUI](showcase-images/2026-12-24_01.46.52.png)
+![Offhand Positioner Configuration GUI](showcase-images/gui.png)
 
 ## Features
 

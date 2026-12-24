@@ -10,7 +10,7 @@ Created because I didn't like the vanilla offhand position interfering with my a
 - Simple Mod Menu configuration screen.
 - Save Changes and Reset buttons.
 - Preserves vanilla item rendering.
-- Moves the offhand item and background together.
+- Moves the offhand item slot.
 - Saves configuration between sessions.
 - Sodium compatibility tested.
 

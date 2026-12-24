@@ -1,14 +1,25 @@
+
 {
   "schemaVersion": 1,
   "id": "offhand_positioner",
   "version": "${version}",
   "name": "Offhand Positioner",
-  "description": "Client-side draggable offhand HUD positioning with a Mod Menu configuration screen.",
+  "description": "Client-side mod for custom offhand HUD positioning.",
   "environment": "client",
   "entrypoints": {
-    "client": ["com.example.offhandpositioner.client.OffhandPositionerClient"],
-    "modmenu": ["com.example.offhandpositioner.client.ModMenuIntegration"]
+    "client": [
+      "com.example.offhandpositioner.client.OffhandPositionerClient"
+    ],
+    "modmenu": [
+      "com.example.offhandpositioner.client.ModMenuIntegration"
+    ]
   },
+  "mixins": [
+    {
+      "config": "offhand_positioner.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.19.3",
     "minecraft": "26.2",

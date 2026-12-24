@@ -8,11 +8,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 
 ## DISCLAIMER - THIS MOD IS 100% VIBECODED
 
-## Before & After
-
-| Before | After |
-|---|---|
-| ![Before](showcase-images/before.png) | ![After](showcase-images/after.png) |
+![Offhand Positioner Configuration GUI](showcase-images/2026-12-24_01.46.52.png)
 
 ## Features
 
@@ -23,6 +19,12 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 - Moves the offhand item slot.
 - Saves configuration between sessions.
 - Sodium compatibility tested.
+
+## Before & After
+
+| Before | After |
+|---|---|
+| ![Before](showcase-images/before.png) | ![After](showcase-images/after.png) |
 
 ## Requirements
 

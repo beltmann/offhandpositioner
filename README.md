@@ -1,4 +1,4 @@
-# Offhand Positioner
+# Offhand Positioner (26.2)
 
 A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
 

@@ -9,7 +9,7 @@ Client-side project targeting Minecraft 26.2, Fabric Loader 0.19.3, Java 25, Fab
 3. The distributable JAR will be in `build/libs/`.
 4. Install Fabric API and Mod Menu 20.0.5 in the client instance.
 
-## Configuration
+# Configuration
 
 Open **Mod Menu → Offhand Positioner → Configure** to access the configuration screen.
 

@@ -8,6 +8,12 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 
 ## DISCLAIMER - THIS MOD IS 100% VIBECODED
 
+## Before & After
+
+| Before | After |
+|---|---|
+| ![Before](showcase-images/before.png) | ![After](showcase-images/after.png) |
+
 ## Features
 
 - Custom X/Y positioning.

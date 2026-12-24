@@ -4,6 +4,10 @@ A client-side Fabric mod that lets you move the vanilla offhand HUD slot to cust
 
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 
+May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore"
+
+## DISCLAIMER - THIS MOD IS 100% VIBECODED
+
 ## Features
 
 - Custom X/Y positioning.

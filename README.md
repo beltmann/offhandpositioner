@@ -2,7 +2,7 @@
 
 A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
 
-> **Beta (`0.2.0-beta`):** Stable `1.0.0` will include additional quality-of-life features.
+> **Beta (`0.2.2-beta`):** Stable `1.0.0` will include additional quality-of-life features.
 
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 

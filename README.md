@@ -6,7 +6,24 @@ A client-side Fabric mod that lets you move the vanilla offhand HUD slot to cust
 
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 
-May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore"
+May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore".
+
+## Versioning
+
+Offhand Positioner uses **Semantic Versioning**, following the `MAJOR.MINOR.PATCH` format, with a prerelease label where applicable.
+
+- **MAJOR:** Major releases or significant breaking changes. `1.0.0` will mark the first stable release.
+- **MINOR:** Significant new features or development milestones.
+- **PATCH:** Bug fixes, smaller improvements and minor changes.
+- **Prerelease (`-beta`):** Indicates that a version is still in beta testing and may contain bugs or incomplete features.
+
+For example:
+- `0.2.5-beta` — Current beta release.
+- `0.2.6-beta` — A subsequent patch update.
+- `0.3.0-beta` — A new minor development milestone.
+- `1.0.0` — First stable release.
+
+Patch numbers reset to `0` when the minor version increases, and both minor and patch numbers reset when the major version increases.
 
 ## Before & After
 
@@ -41,7 +58,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 1. Install Fabric Loader for Minecraft 26.2.
 2. Install Fabric API.
 3. Install Mod Menu.
-4. Download the latest Offhand Positioner JAR from [Releases](https://github.com/belt123802/offhandpositioner/releases).
+4. Download the latest Offhand Positioner JAR from [Releases](https://github.com/beltmann/offhandpositioner/releases).
 5. Place the downloaded JAR in your Minecraft `mods` folder.
 6. Launch Minecraft using your Fabric profile.
 
@@ -69,7 +86,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 - **Y:** Vertical position.
 - Increasing X moves the offhand right.
 - Increasing Y moves the offhand down.
-- Coordinates are percentages (0-100) of screen width and height, measured from the top-left corner.
+- Coordinates are percentages (0–100) of screen width and height, measured from the top-left corner.
 - The offhand slot is clamped to stay on-screen at any GUI scale or resolution, with the same 1 px bottom background clip as vanilla; saved values are not changed by display changes.
 
 By default, the offhand uses its vanilla position (both X and Y blank). You can set only X, only Y, or both.

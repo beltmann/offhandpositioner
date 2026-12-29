@@ -2,11 +2,11 @@
 
 A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
 
+> **Beta (`0.2.0-beta`):** Stable `1.0.0` will include additional quality-of-life features.
+
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 
 May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore"
-
-## DISCLAIMER - THIS MOD IS 100% VIBECODED
 
 ## Before & After
 
@@ -57,7 +57,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 2. Open the Mods menu.
 3. Select Offhand Positioner.
 4. Click Configure.
-5. Enter your desired X and Y coordinates.
+5. Leave X and Y blank to use the vanilla position, or enter your desired X and Y coordinates.
 6. Click **Save Changes** to apply and save your settings.
 
 ### Coordinates
@@ -66,13 +66,14 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 - **Y:** Vertical position.
 - Increasing X moves the offhand right.
 - Increasing Y moves the offhand down.
-- Coordinates are measured from the top-left corner of the screen.
+- Coordinates are measured from the top-left corner of the screen, in GUI-scaled pixels.
+- Coordinates are clamped to keep the offhand item on-screen if the GUI scale or window size changes.
 
-Default coordinates: `X = 8`, `Y = 8`.
+By default, the offhand uses its vanilla position (both X and Y blank).
 
 ### Resetting
 
-Click the **Reset** button to restore the default coordinates. Click Save Changes to keep the reset position.
+Click the **Reset** button to clear X and Y back to the vanilla position. Click **Save Changes** to keep the reset position.
 
 ## Configuration
 
@@ -80,15 +81,12 @@ Your settings are stored in:
 
 `config/offhand-positioner.json`
 
-Changes are only persisted when you click Save Changes.
+Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom coordinates are saved as `{"x": ..., "y": ...}`.
 
 ## Compatibility
 
 Tested on:
-- Minecraft 26.2
-- Fabric
-- Mod Menu
-- Sodium
+- Minecraft 26.2 (FABRIC)
 
 ## Development
 

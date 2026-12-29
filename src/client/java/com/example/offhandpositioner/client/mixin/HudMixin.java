@@ -21,15 +21,25 @@ public abstract class HudMixin {
                 && OffhandPositionerClient.CONFIG.hasCustomPosition();
     }
 
-    // Keep the 16x16 item inside the GUI-scaled screen; background offsets use the same clamped origin.
-    private static int clampedX() {
-        int max = Math.max(0, Minecraft.getInstance().getWindow().getGuiScaledWidth() - 16);
-        return Math.clamp(OffhandPositionerClient.CONFIG.x, 0, max);
+    // Background extends 10 px left, 26 px right, 4 px above, and 20 px below the item origin.
+    private static final int MARGIN_LEFT = 10;
+    private static final int MARGIN_RIGHT = 26;
+    private static final int MARGIN_TOP = 4;
+    // Vanilla item Y is guiHeight - 19, leaving the background's bottom pixel clipped as in vanilla.
+    private static final int MARGIN_BOTTOM = 19;
+
+    // Resolve percentage coordinates against the current GUI-scaled screen, then clamp the
+    // shared origin so both the item and the background fit on screen for either main arm.
+    private static int slotX() {
+        int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+        int x = (int) Math.round(OffhandPositionerClient.CONFIG.x / 100.0 * width);
+        return Math.clamp(x, MARGIN_LEFT, Math.max(MARGIN_LEFT, width - MARGIN_RIGHT));
     }
 
-    private static int clampedY() {
-        int max = Math.max(0, Minecraft.getInstance().getWindow().getGuiScaledHeight() - 16);
-        return Math.clamp(OffhandPositionerClient.CONFIG.y, 0, max);
+    private static int slotY() {
+        int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+        int y = (int) Math.round(OffhandPositionerClient.CONFIG.y / 100.0 * height);
+        return Math.clamp(y, MARGIN_TOP, Math.max(MARGIN_TOP, height - MARGIN_BOTTOM));
     }
 
     // Move the left offhand background.
@@ -43,8 +53,8 @@ public abstract class HudMixin {
     )
     private void moveLeftBackground(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(2, clampedX() - 3);
-        args.set(3, clampedY() - 4);
+        args.set(2, slotX() - 3);
+        args.set(3, slotY() - 4);
     }
 
     // Move the right offhand background.
@@ -58,8 +68,8 @@ public abstract class HudMixin {
     )
     private void moveRightBackground(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(2, clampedX() - 10);
-        args.set(3, clampedY() - 4);
+        args.set(2, slotX() - 10);
+        args.set(3, slotY() - 4);
     }
 
     // Move the left offhand item.
@@ -73,8 +83,8 @@ public abstract class HudMixin {
     )
     private void moveLeftItem(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(1, clampedX());
-        args.set(2, clampedY());
+        args.set(1, slotX());
+        args.set(2, slotY());
     }
 
     // Move the right offhand item.
@@ -88,7 +98,7 @@ public abstract class HudMixin {
     )
     private void moveRightItem(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(1, clampedX());
-        args.set(2, clampedY());
+        args.set(1, slotX());
+        args.set(2, slotY());
     }
 }

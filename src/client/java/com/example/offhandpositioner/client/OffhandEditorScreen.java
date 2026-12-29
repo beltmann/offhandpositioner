@@ -41,8 +41,8 @@ public final class OffhandEditorScreen extends Screen {
                 Component.literal("Y coordinate")
         );
 
-        xInput.setMaxLength(7);
-        yInput.setMaxLength(7);
+        xInput.setMaxLength(3);
+        yInput.setMaxLength(3);
         xInput.setHint(Component.literal("Vanilla"));
         yInput.setHint(Component.literal("Vanilla"));
 
@@ -92,6 +92,10 @@ public final class OffhandEditorScreen extends Screen {
                     status = "Coordinates cannot be negative.";
                     return;
                 }
+                if (x > 100 || y > 100) {
+                    status = "Percentages cannot exceed 100.";
+                    return;
+                }
 
                 next.x = x;
                 next.y = y;
@@ -127,7 +131,7 @@ public final class OffhandEditorScreen extends Screen {
 
         graphics.centeredText(
                 this.font,
-                "Blank = vanilla. Otherwise from the top-left corner.",
+                "Blank = vanilla. Otherwise % of screen width/height.",
                 center, 50, 0xFFBBBBBB
         );
 

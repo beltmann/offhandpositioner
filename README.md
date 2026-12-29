@@ -66,8 +66,8 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 - **Y:** Vertical position.
 - Increasing X moves the offhand right.
 - Increasing Y moves the offhand down.
-- Coordinates are measured from the top-left corner of the screen, in GUI-scaled pixels.
-- Coordinates are clamped to keep the offhand item on-screen if the GUI scale or window size changes.
+- Coordinates are percentages (0-100) of screen width and height, measured from the top-left corner.
+- The offhand slot is clamped to stay on-screen at any GUI scale or resolution, with the same 1 px bottom background clip as vanilla; saved values are not changed by display changes.
 
 By default, the offhand uses its vanilla position (both X and Y blank).
 
@@ -81,7 +81,7 @@ Your settings are stored in:
 
 `config/offhand-positioner.json`
 
-Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom coordinates are saved as `{"x": ..., "y": ...}`.
+Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom percentage coordinates are saved as `{"version": 1, "x": ..., "y": ...}`. Older pixel-based configs are migrated once on load.
 
 ## Development
 

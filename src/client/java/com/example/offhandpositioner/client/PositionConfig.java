@@ -2,7 +2,9 @@ package com.example.offhandpositioner.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -10,12 +12,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-/** Stores the last explicitly saved position. Null coordinates mean the vanilla position. */
+/** Stores the last explicitly saved position as screen percentages. Null coordinates mean vanilla. */
 public final class PositionConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("offhand-positioner.json");
 
+    public int version = 1;
+    /** Percentage (0-100) of GUI-scaled screen width. */
     public Integer x;
+    /** Percentage (0-100) of GUI-scaled screen height. */
     public Integer y;
 
     public boolean hasCustomPosition() {
@@ -23,15 +28,37 @@ public final class PositionConfig {
     }
 
     public static PositionConfig load() {
-        return load(FILE);
+        Window window = Minecraft.getInstance().getWindow();
+        return window != null
+                ? load(FILE, window.getGuiScaledWidth(), window.getGuiScaledHeight())
+                : load(FILE, 0, 0);
     }
 
     public static PositionConfig load(Path file) {
+        return load(file, 0, 0);
+    }
+
+    /** Migrates legacy pixel configs (version 0) once using the current GUI-scaled screen size. */
+    public static PositionConfig load(Path file, int screenWidth, int screenHeight) {
         if (Files.exists(file)) {
             try {
                 PositionConfig loaded = GSON.fromJson(Files.readString(file), PositionConfig.class);
                 if (loaded != null) {
                     if ((loaded.x != null && loaded.x < 0) || (loaded.y != null && loaded.y < 0)) {
+                        return new PositionConfig();
+                    }
+                    if (loaded.version < 1 && loaded.hasCustomPosition()
+                            && screenWidth > 0 && screenHeight > 0) {
+                        loaded.x = Math.clamp((int) Math.round(loaded.x * 100.0 / screenWidth), 0, 100);
+                        loaded.y = Math.clamp((int) Math.round(loaded.y * 100.0 / screenHeight), 0, 100);
+                        loaded.version = 1;
+                        try {
+                            loaded.save(file);
+                        } catch (IOException ignored) {
+                            // In-memory conversion still applies; saving can be retried later.
+                        }
+                    }
+                    if ((loaded.x != null && loaded.x > 100) || (loaded.y != null && loaded.y > 100)) {
                         return new PositionConfig();
                     }
                     if (loaded.hasCustomPosition()) return loaded;

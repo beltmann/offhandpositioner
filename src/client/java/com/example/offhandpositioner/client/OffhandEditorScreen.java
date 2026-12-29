@@ -16,7 +16,9 @@ public final class OffhandEditorScreen extends Screen {
 
     private EditBox xInput;
     private EditBox yInput;
+    private Checkbox enableCheckbox;
     private Checkbox visibilityCheckbox;
+    private Button resetButton;
 
     private String status = "Changes are not saved until you click Save Changes.";
 
@@ -56,8 +58,18 @@ public final class OffhandEditorScreen extends Screen {
         addRenderableWidget(xInput);
         addRenderableWidget(yInput);
 
-        visibilityCheckbox = Checkbox.builder(Component.literal("Show offhand HUD"), this.font)
+        enableCheckbox = Checkbox.builder(Component.literal("Enable Mod"), this.font)
                 .pos(center - 75, 160)
+                .selected(config == null || config.enabled)
+                .onValueChange((checkbox, value) -> {
+                    status = value ? "Mod enabled. Save to keep it." : "Mod disabled. Save to keep it.";
+                    updateEnabledState();
+                })
+                .build();
+        addRenderableWidget(enableCheckbox);
+
+        visibilityCheckbox = Checkbox.builder(Component.literal("Show offhand HUD"), this.font)
+                .pos(center - 75, 182)
                 .selected(config == null || config.showOffhandHud)
                 .build();
         addRenderableWidget(visibilityCheckbox);
@@ -70,7 +82,7 @@ public final class OffhandEditorScreen extends Screen {
                         .build()
         );
 
-        addRenderableWidget(
+        resetButton = addRenderableWidget(
                 Button.builder(Component.literal("Reset"), button -> {
                     xInput.setValue("");
                     yInput.setValue("");
@@ -78,43 +90,69 @@ public final class OffhandEditorScreen extends Screen {
                 }).bounds(center + 5, buttonY, 100, 20)
                         .build()
         );
+        updateEnabledState();
+    }
+
+    private void updateEnabledState() {
+        boolean enabled = enableCheckbox.selected();
+        if (!enabled) {
+            xInput.setFocused(false);
+            yInput.setFocused(false);
+        }
+        xInput.active = enabled;
+        yInput.active = enabled;
+        xInput.setEditable(enabled);
+        yInput.setEditable(enabled);
+        visibilityCheckbox.active = enabled;
+        visibilityCheckbox.setAlpha(enabled ? 1.0F : 0.5F);
+        resetButton.active = enabled;
     }
 
     private void saveDraft() {
         PositionConfig next = new PositionConfig();
+        next.enabled = enableCheckbox.selected();
         next.showOffhandHud = visibilityCheckbox.selected();
 
-        try {
-            String xText = xInput.getValue().trim();
-            if (!xText.isEmpty()) {
-                int x = Integer.parseInt(xText);
-                if (x < 0) {
-                    status = "Coordinates cannot be negative.";
-                    return;
-                }
-                if (x > 100) {
-                    status = "Percentages cannot exceed 100.";
-                    return;
-                }
-                next.x = x;
+        if (!next.enabled) {
+            // Keep saved coordinates untouched while the mod is disabled.
+            PositionConfig current = OffhandPositionerClient.CONFIG;
+            if (current != null) {
+                next.x = current.x;
+                next.y = current.y;
             }
+        } else {
+            try {
+                String xText = xInput.getValue().trim();
+                if (!xText.isEmpty()) {
+                    int x = Integer.parseInt(xText);
+                    if (x < 0) {
+                        status = "Coordinates cannot be negative.";
+                        return;
+                    }
+                    if (x > 100) {
+                        status = "Percentages cannot exceed 100.";
+                        return;
+                    }
+                    next.x = x;
+                }
 
-            String yText = yInput.getValue().trim();
-            if (!yText.isEmpty()) {
-                int y = Integer.parseInt(yText);
-                if (y < 0) {
-                    status = "Coordinates cannot be negative.";
-                    return;
+                String yText = yInput.getValue().trim();
+                if (!yText.isEmpty()) {
+                    int y = Integer.parseInt(yText);
+                    if (y < 0) {
+                        status = "Coordinates cannot be negative.";
+                        return;
+                    }
+                    if (y > 100) {
+                        status = "Percentages cannot exceed 100.";
+                        return;
+                    }
+                    next.y = y;
                 }
-                if (y > 100) {
-                    status = "Percentages cannot exceed 100.";
-                    return;
-                }
-                next.y = y;
+            } catch (NumberFormatException exception) {
+                status = "Enter valid whole numbers for X and Y.";
+                return;
             }
-        } catch (NumberFormatException exception) {
-            status = "Enter valid whole numbers for X and Y.";
-            return;
         }
 
         try {

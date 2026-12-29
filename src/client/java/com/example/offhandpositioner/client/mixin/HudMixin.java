@@ -28,6 +28,11 @@ public abstract class HudMixin {
                 && OffhandPositionerClient.CONFIG.hasCustomY();
     }
 
+    private static boolean isModEnabled() {
+        return OffhandPositionerClient.CONFIG == null
+                || OffhandPositionerClient.CONFIG.enabled;
+    }
+
     private static boolean isOffhandHidden() {
         return OffhandPositionerClient.CONFIG == null
                 || !OffhandPositionerClient.CONFIG.showOffhandHud;
@@ -54,7 +59,7 @@ public abstract class HudMixin {
         return Math.clamp(y, MARGIN_TOP, Math.max(MARGIN_TOP, height - MARGIN_BOTTOM));
     }
 
-    // Hide or move the left offhand background.
+    // Hide, move, or restore vanilla position for the left offhand background.
     @Redirect(
             method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             at = @At(
@@ -67,13 +72,15 @@ public abstract class HudMixin {
             GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
             int x, int y, int width, int height
     ) {
-        if (isOffhandHidden()) return;
-        if (hasCustomX()) x = slotX() - 3;
-        if (hasCustomY()) y = slotY() - 4;
+        if (isModEnabled()) {
+            if (isOffhandHidden()) return;
+            if (hasCustomX()) x = slotX() - 3;
+            if (hasCustomY()) y = slotY() - 4;
+        }
         graphics.blitSprite(pipeline, sprite, x, y, width, height);
     }
 
-    // Hide or move the right offhand background.
+    // Hide, move, or restore vanilla position for the right offhand background.
     @Redirect(
             method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             at = @At(
@@ -86,13 +93,15 @@ public abstract class HudMixin {
             GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
             int x, int y, int width, int height
     ) {
-        if (isOffhandHidden()) return;
-        if (hasCustomX()) x = slotX() - 10;
-        if (hasCustomY()) y = slotY() - 4;
+        if (isModEnabled()) {
+            if (isOffhandHidden()) return;
+            if (hasCustomX()) x = slotX() - 10;
+            if (hasCustomY()) y = slotY() - 4;
+        }
         graphics.blitSprite(pipeline, sprite, x, y, width, height);
     }
 
-    // Move the left offhand item.
+    // Hide, move, or restore vanilla position for the left offhand item.
     @ModifyArgs(
             method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             at = @At(
@@ -102,6 +111,7 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftItem(Args args) {
+        if (!isModEnabled()) return;
         if (isOffhandHidden()) {
             args.set(5, ItemStack.EMPTY);
             return;
@@ -110,7 +120,7 @@ public abstract class HudMixin {
         if (hasCustomY()) args.set(2, slotY());
     }
 
-    // Move the right offhand item.
+    // Hide, move, or restore vanilla position for the right offhand item.
     @ModifyArgs(
             method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             at = @At(
@@ -120,6 +130,7 @@ public abstract class HudMixin {
             )
     )
     private void moveRightItem(Args args) {
+        if (!isModEnabled()) return;
         if (isOffhandHidden()) {
             args.set(5, ItemStack.EMPTY);
             return;

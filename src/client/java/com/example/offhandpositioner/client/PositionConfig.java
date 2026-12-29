@@ -18,6 +18,8 @@ public final class PositionConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("offhand-positioner.json");
 
     public int version = 1;
+    /** Whether the mod's positioning is active; older configs default to true. */
+    public boolean enabled = true;
     /** Whether the relocated offhand HUD slot is drawn; older configs default to true. */
     public boolean showOffhandHud = true;
     /** Percentage (0-100) of GUI-scaled screen width. */

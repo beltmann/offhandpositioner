@@ -6,8 +6,6 @@ Created because I didn't like the vanilla offhand position interfering with my a
 
 May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore"
 
-## DISCLAIMER - THIS MOD IS 100% VIBECODED
-
 ![Offhand Positioner Configuration GUI](showcase-images/gui.png)
 
 ## Features

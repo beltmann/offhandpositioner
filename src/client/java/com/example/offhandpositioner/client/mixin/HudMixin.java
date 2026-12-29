@@ -4,6 +4,7 @@ import com.example.offhandpositioner.client.OffhandPositionerClient;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,17 @@ public abstract class HudMixin {
                 && OffhandPositionerClient.CONFIG.hasCustomPosition();
     }
 
+    // Keep the 16x16 item inside the GUI-scaled screen; background offsets use the same clamped origin.
+    private static int clampedX() {
+        int max = Math.max(0, Minecraft.getInstance().getWindow().getGuiScaledWidth() - 16);
+        return Math.clamp(OffhandPositionerClient.CONFIG.x, 0, max);
+    }
+
+    private static int clampedY() {
+        int max = Math.max(0, Minecraft.getInstance().getWindow().getGuiScaledHeight() - 16);
+        return Math.clamp(OffhandPositionerClient.CONFIG.y, 0, max);
+    }
+
     // Move the left offhand background.
     @ModifyArgs(
             method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
@@ -31,8 +43,8 @@ public abstract class HudMixin {
     )
     private void moveLeftBackground(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(2, OffhandPositionerClient.CONFIG.x - 3);
-        args.set(3, OffhandPositionerClient.CONFIG.y - 4);
+        args.set(2, clampedX() - 3);
+        args.set(3, clampedY() - 4);
     }
 
     // Move the right offhand background.
@@ -46,8 +58,8 @@ public abstract class HudMixin {
     )
     private void moveRightBackground(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(2, OffhandPositionerClient.CONFIG.x - 10);
-        args.set(3, OffhandPositionerClient.CONFIG.y - 4);
+        args.set(2, clampedX() - 10);
+        args.set(3, clampedY() - 4);
     }
 
     // Move the left offhand item.
@@ -61,8 +73,8 @@ public abstract class HudMixin {
     )
     private void moveLeftItem(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(1, OffhandPositionerClient.CONFIG.x);
-        args.set(2, OffhandPositionerClient.CONFIG.y);
+        args.set(1, clampedX());
+        args.set(2, clampedY());
     }
 
     // Move the right offhand item.
@@ -76,7 +88,7 @@ public abstract class HudMixin {
     )
     private void moveRightItem(Args args) {
         if (!hasCustomPosition()) return;
-        args.set(1, OffhandPositionerClient.CONFIG.x);
-        args.set(2, OffhandPositionerClient.CONFIG.y);
+        args.set(1, clampedX());
+        args.set(2, clampedY());
     }
 }

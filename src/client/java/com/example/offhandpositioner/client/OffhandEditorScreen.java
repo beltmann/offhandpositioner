@@ -3,6 +3,7 @@ package com.example.offhandpositioner.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ public final class OffhandEditorScreen extends Screen {
 
     private EditBox xInput;
     private EditBox yInput;
+    private Checkbox visibilityCheckbox;
 
     private String status = "Changes are not saved until you click Save Changes.";
 
@@ -54,6 +56,12 @@ public final class OffhandEditorScreen extends Screen {
         addRenderableWidget(xInput);
         addRenderableWidget(yInput);
 
+        visibilityCheckbox = Checkbox.builder(Component.literal("Show offhand HUD"), this.font)
+                .pos(center - 75, 160)
+                .selected(config == null || config.showOffhandHud)
+                .build();
+        addRenderableWidget(visibilityCheckbox);
+
         int buttonY = this.height - 45;
 
         addRenderableWidget(
@@ -74,6 +82,7 @@ public final class OffhandEditorScreen extends Screen {
 
     private void saveDraft() {
         PositionConfig next = new PositionConfig();
+        next.showOffhandHud = visibilityCheckbox.selected();
 
         try {
             String xText = xInput.getValue().trim();

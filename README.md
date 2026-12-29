@@ -83,11 +83,6 @@ Your settings are stored in:
 
 Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom coordinates are saved as `{"x": ..., "y": ...}`.
 
-## Compatibility
-
-Tested on:
-- Minecraft 26.2 (FABRIC)
-
 ## Development
 
 To build from source:

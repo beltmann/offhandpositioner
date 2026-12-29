@@ -12,16 +12,19 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 
 Offhand Positioner uses **Semantic Versioning**, following the `MAJOR.MINOR.PATCH` format, with a prerelease label where applicable.
 
-- **MAJOR:** Major releases or significant breaking changes. `1.0.0` will mark the first stable release.
-- **MINOR:** Significant new features or development milestones.
-- **PATCH:** Bug fixes, smaller improvements and minor changes.
-- **Prerelease (`-beta`):** Indicates that a version is still in beta testing and may contain bugs or incomplete features.
+Prerelease versions use the format `MAJOR.MINOR.PATCH-PRERELEASE.HOTFIX`.
 
-For example:
-- `0.2.5-beta` — Current beta release.
-- `0.2.6-beta` — A subsequent patch update.
-- `0.3.0-beta` — A new minor development milestone.
-- `1.0.0` — First stable release.
+- `-alpha` — Early development builds; features may be incomplete.
+- `-beta` — Feature-complete builds undergoing testing.
+- `.1`, `.2`, etc. — Iterations of the same prerelease version, commonly used for hotfixes or additional testing.
+
+Examples:
+- `0.2.5-alpha.1` — First alpha iteration.
+- `0.2.5-alpha.2` — Second alpha iteration.
+- `0.2.5-beta.1` — Beta hotfix.
+- `0.2.5` — Final release without a prerelease label.
+
+A hotfix that is released as a new patch version can instead increment the PATCH number, for example `0.2.5-beta` → `0.2.6-beta`.
 
 Patch numbers reset to `0` when the minor version increases, and both minor and patch numbers reset when the major version increases.
 

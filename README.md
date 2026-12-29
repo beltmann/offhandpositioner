@@ -1,111 +1,16 @@
-# Offhand Positioner (26.2)
+# Offhand Positioner (Minecraft 26.2 / Fabric)
 
-A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
+Client-side project targeting Minecraft 26.2, Fabric Loader 0.19.3, Java 25, Fabric API 0.161.2+26.2, and Mod Menu 20.0.5.
 
-Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
+## Build
 
-May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offhand Slot: Always Ignore"
+1. Install JDK 25.
+2. Open this folder in IntelliJ IDEA or run `gradle build` with Gradle 9.5.1.
+3. The distributable JAR will be in `build/libs/`.
+4. Install Fabric API and Mod Menu 20.0.5 in the client instance.
 
-![Offhand Positioner Configuration GUI](showcase-images/gui.png)
+## Current implementation status
 
-## Features
+The project includes the Fabric client entrypoint, Mod Menu config-screen factory, draggable preview, explicit Save Changes button, Reset button, and JSON persistence at `config/offhand-positioner.json`.
 
-- Custom X/Y positioning.
-- Simple Mod Menu configuration screen.
-- Save Changes and Reset buttons.
-- Preserves vanilla item rendering.
-- Moves the offhand item slot.
-- Saves configuration between sessions.
-- Sodium compatibility tested.
-
-## Before & After
-
-| Before | After |
-|---|---|
-| ![Before](showcase-images/before.png) | ![After](showcase-images/after.png) |
-
-## Requirements
-
-| Dependency | Version |
-|---|---|
-| Minecraft | 26.2 |
-| Fabric Loader | 0.19.3+ |
-| Fabric API | 0.161.2+26.2 |
-| Mod Menu | 20.0.5+ |
-| Java | 25+ |
-
-## Installation
-
-1. Install Fabric Loader for Minecraft 26.2.
-2. Install Fabric API.
-3. Install Mod Menu.
-4. Download the latest Offhand Positioner JAR from [Releases](https://github.com/belt123802/offhandpositioner/releases).
-5. Place the downloaded JAR in your Minecraft `mods` folder.
-6. Launch Minecraft using your Fabric profile.
-
-### Finding your mods folder
-
-**Windows:** Press `Win + R`, enter `%appdata%\.minecraft\mods`.
-
-**Linux:** `~/.minecraft/mods`
-
-**macOS:** `~/Library/Application Support/minecraft/mods`
-
-## Usage
-
-1. Launch Minecraft.
-2. Open the Mods menu.
-3. Select Offhand Positioner.
-4. Click Configure.
-5. Enter your desired X and Y coordinates.
-6. Click **Save Changes** to apply and save your settings.
-
-### Coordinates
-
-- **X:** Horizontal position.
-- **Y:** Vertical position.
-- Increasing X moves the offhand right.
-- Increasing Y moves the offhand down.
-- Coordinates are measured from the top-left corner of the screen.
-
-Default coordinates: `X = 8`, `Y = 8`.
-
-### Resetting
-
-Click the **Reset** button to restore the default coordinates. Click Save Changes to keep the reset position.
-
-## Configuration
-
-Your settings are stored in:
-
-`config/offhand-positioner.json`
-
-Changes are only persisted when you click Save Changes.
-
-## Compatibility
-
-Tested on:
-- Minecraft 26.2
-- Fabric
-- Mod Menu
-- Sodium
-
-## Development
-
-To build from source:
-
-```bash
-./gradlew build
-```
-
-On Windows:
-
-```bat
-gradlew.bat build
-```
-
-The compiled JAR will be generated in `build/libs/`.
-
-## License
-
-See the [LICENSE](LICENSE) file.
+**Important limitation:** this is a configuration/editor scaffold, not yet a finished HUD relocation mod. The editor currently drags and saves a preview rectangle; the vanilla offhand slot is not moved in-game. Minecraft 26.2's HUD uses the extraction/render-state pipeline (`HudElementRegistry` and `GuiGraphicsExtractor`), and relocating the existing vanilla offhand element requires a version-verified mixin into the vanilla hotbar/offhand extraction path. That hook has deliberately not been guessed or shipped as broken code. See Fabric's 26.2 notes: https://fabricmc.net/2026/06/15/262.html

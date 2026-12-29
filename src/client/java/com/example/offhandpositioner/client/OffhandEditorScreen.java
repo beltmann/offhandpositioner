@@ -29,9 +29,6 @@ public final class OffhandEditorScreen extends Screen {
 
         PositionConfig config = OffhandPositionerClient.CONFIG;
 
-        int x = config.x < 0 ? 8 : config.x;
-        int y = config.y < 0 ? 8 : config.y;
-
         int center = this.width / 2;
 
         xInput = new EditBox(
@@ -46,9 +43,13 @@ public final class OffhandEditorScreen extends Screen {
 
         xInput.setMaxLength(7);
         yInput.setMaxLength(7);
+        xInput.setHint(Component.literal("Vanilla"));
+        yInput.setHint(Component.literal("Vanilla"));
 
-        xInput.setValue(Integer.toString(x));
-        yInput.setValue(Integer.toString(y));
+        if (config != null && config.hasCustomPosition()) {
+            xInput.setValue(Integer.toString(config.x));
+            yInput.setValue(Integer.toString(config.y));
+        }
 
         addRenderableWidget(xInput);
         addRenderableWidget(yInput);
@@ -63,35 +64,47 @@ public final class OffhandEditorScreen extends Screen {
 
         addRenderableWidget(
                 Button.builder(Component.literal("Reset"), button -> {
-                    xInput.setValue("8");
-                    yInput.setValue("8");
-                    status = "Reset to defaults. Save to keep them.";
+                    xInput.setValue("");
+                    yInput.setValue("");
+                    status = "Reset to vanilla position. Save to keep it.";
                 }).bounds(center + 5, buttonY, 100, 20)
                         .build()
         );
     }
 
     private void saveDraft() {
-        try {
-            int x = Integer.parseInt(xInput.getValue());
-            int y = Integer.parseInt(yInput.getValue());
+        String xText = xInput.getValue().trim();
+        String yText = yInput.getValue().trim();
 
-            if (x < 0 || y < 0) {
-                status = "Coordinates cannot be negative.";
+        PositionConfig next = new PositionConfig();
+
+        if (xText.isEmpty() && yText.isEmpty()) {
+            // Both blank means vanilla positioning.
+        } else if (xText.isEmpty() || yText.isEmpty()) {
+            status = "Enter both X and Y, or leave both blank for vanilla.";
+            return;
+        } else {
+            try {
+                int x = Integer.parseInt(xText);
+                int y = Integer.parseInt(yText);
+
+                if (x < 0 || y < 0) {
+                    status = "Coordinates cannot be negative.";
+                    return;
+                }
+
+                next.x = x;
+                next.y = y;
+            } catch (NumberFormatException exception) {
+                status = "Enter valid whole numbers for X and Y.";
                 return;
             }
+        }
 
-            PositionConfig next = new PositionConfig();
-            next.x = x;
-            next.y = y;
-
+        try {
             next.save();
-
             OffhandPositionerClient.CONFIG = next;
-            status = "Settings saved successfully.";
-
-        } catch (NumberFormatException exception) {
-            status = "Enter valid whole numbers for X and Y.";
+            status = next.hasCustomPosition() ? "Settings saved successfully." : "Saved: vanilla position.";
         } catch (IOException exception) {
             status = "Could not save: " + exception.getMessage();
         }
@@ -114,7 +127,7 @@ public final class OffhandEditorScreen extends Screen {
 
         graphics.centeredText(
                 this.font,
-                "Position is measured from the top-left corner.",
+                "Blank = vanilla. Otherwise from the top-left corner.",
                 center, 50, 0xFFBBBBBB
         );
 

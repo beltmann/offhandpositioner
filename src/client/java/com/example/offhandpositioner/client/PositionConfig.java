@@ -8,21 +8,30 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Stores the last explicitly saved position. Dragging only changes the editor's draft. */
+/** Stores the last explicitly saved position. Null coordinates mean the vanilla position. */
 public final class PositionConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("offhand-positioner.json");
 
-    public int x = -1;
-    public int y = -1;
+    public Integer x;
+    public Integer y;
+
+    public boolean hasCustomPosition() {
+        return x != null && y != null;
+    }
 
     public static PositionConfig load() {
         if (Files.exists(FILE)) {
             try {
                 PositionConfig loaded = GSON.fromJson(Files.readString(FILE), PositionConfig.class);
-                if (loaded != null) return loaded;
+                if (loaded != null) {
+                    if ((loaded.x != null && loaded.x < 0) || (loaded.y != null && loaded.y < 0)) {
+                        return new PositionConfig();
+                    }
+                    if (loaded.hasCustomPosition()) return loaded;
+                }
             } catch (Exception ignored) {
-                // A malformed config falls back to defaults; saving replaces it safely.
+                // A malformed config falls back to vanilla; saving replaces it safely.
             }
         }
         return new PositionConfig();

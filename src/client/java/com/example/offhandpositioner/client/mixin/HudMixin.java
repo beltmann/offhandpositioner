@@ -15,20 +15,9 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(Hud.class)
 public abstract class HudMixin {
 
-    private static int getX() {
-        if (OffhandPositionerClient.CONFIG == null ||
-                OffhandPositionerClient.CONFIG.x < 0) {
-            return 8;
-        }
-        return OffhandPositionerClient.CONFIG.x;
-    }
-
-    private static int getY() {
-        if (OffhandPositionerClient.CONFIG == null ||
-                OffhandPositionerClient.CONFIG.y < 0) {
-            return 8;
-        }
-        return OffhandPositionerClient.CONFIG.y;
+    private static boolean hasCustomPosition() {
+        return OffhandPositionerClient.CONFIG != null
+                && OffhandPositionerClient.CONFIG.hasCustomPosition();
     }
 
     // Move the left offhand background.
@@ -41,8 +30,9 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftBackground(Args args) {
-        args.set(2, getX() - 3);
-        args.set(3, getY() - 4);
+        if (!hasCustomPosition()) return;
+        args.set(2, OffhandPositionerClient.CONFIG.x - 3);
+        args.set(3, OffhandPositionerClient.CONFIG.y - 4);
     }
 
     // Move the right offhand background.
@@ -55,8 +45,9 @@ public abstract class HudMixin {
             )
     )
     private void moveRightBackground(Args args) {
-        args.set(2, getX() - 10);
-        args.set(3, getY() - 4);
+        if (!hasCustomPosition()) return;
+        args.set(2, OffhandPositionerClient.CONFIG.x - 10);
+        args.set(3, OffhandPositionerClient.CONFIG.y - 4);
     }
 
     // Move the left offhand item.
@@ -69,8 +60,9 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftItem(Args args) {
-        args.set(1, getX());
-        args.set(2, getY());
+        if (!hasCustomPosition()) return;
+        args.set(1, OffhandPositionerClient.CONFIG.x);
+        args.set(2, OffhandPositionerClient.CONFIG.y);
     }
 
     // Move the right offhand item.
@@ -83,7 +75,8 @@ public abstract class HudMixin {
             )
     )
     private void moveRightItem(Args args) {
-        args.set(1, getX());
-        args.set(2, getY());
+        if (!hasCustomPosition()) return;
+        args.set(1, OffhandPositionerClient.CONFIG.x);
+        args.set(2, OffhandPositionerClient.CONFIG.y);
     }
 }

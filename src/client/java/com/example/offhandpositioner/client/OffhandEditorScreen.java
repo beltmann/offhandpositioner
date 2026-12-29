@@ -46,9 +46,9 @@ public final class OffhandEditorScreen extends Screen {
         xInput.setHint(Component.literal("Vanilla"));
         yInput.setHint(Component.literal("Vanilla"));
 
-        if (config != null && config.hasCustomPosition()) {
-            xInput.setValue(Integer.toString(config.x));
-            yInput.setValue(Integer.toString(config.y));
+        if (config != null) {
+            if (config.hasCustomX()) xInput.setValue(Integer.toString(config.x));
+            if (config.hasCustomY()) yInput.setValue(Integer.toString(config.y));
         }
 
         addRenderableWidget(xInput);
@@ -73,36 +73,39 @@ public final class OffhandEditorScreen extends Screen {
     }
 
     private void saveDraft() {
-        String xText = xInput.getValue().trim();
-        String yText = yInput.getValue().trim();
-
         PositionConfig next = new PositionConfig();
 
-        if (xText.isEmpty() && yText.isEmpty()) {
-            // Both blank means vanilla positioning.
-        } else if (xText.isEmpty() || yText.isEmpty()) {
-            status = "Enter both X and Y, or leave both blank for vanilla.";
-            return;
-        } else {
-            try {
+        try {
+            String xText = xInput.getValue().trim();
+            if (!xText.isEmpty()) {
                 int x = Integer.parseInt(xText);
-                int y = Integer.parseInt(yText);
-
-                if (x < 0 || y < 0) {
+                if (x < 0) {
                     status = "Coordinates cannot be negative.";
                     return;
                 }
-                if (x > 100 || y > 100) {
+                if (x > 100) {
                     status = "Percentages cannot exceed 100.";
                     return;
                 }
-
                 next.x = x;
-                next.y = y;
-            } catch (NumberFormatException exception) {
-                status = "Enter valid whole numbers for X and Y.";
-                return;
             }
+
+            String yText = yInput.getValue().trim();
+            if (!yText.isEmpty()) {
+                int y = Integer.parseInt(yText);
+                if (y < 0) {
+                    status = "Coordinates cannot be negative.";
+                    return;
+                }
+                if (y > 100) {
+                    status = "Percentages cannot exceed 100.";
+                    return;
+                }
+                next.y = y;
+            }
+        } catch (NumberFormatException exception) {
+            status = "Enter valid whole numbers for X and Y.";
+            return;
         }
 
         try {
@@ -131,7 +134,7 @@ public final class OffhandEditorScreen extends Screen {
 
         graphics.centeredText(
                 this.font,
-                "Blank = vanilla. Otherwise % of screen width/height.",
+                "Blank = vanilla on that axis. Otherwise % of screen.",
                 center, 50, 0xFFBBBBBB
         );
 

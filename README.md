@@ -2,7 +2,7 @@
 
 A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
 
-> **Beta (`0.2.2-beta`):** Stable `1.0.0` will include additional quality-of-life features.
+> **Beta (`0.2.3-beta`):** Stable `1.0.0` will include additional quality-of-life features.
 
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 
@@ -57,7 +57,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 2. Open the Mods menu.
 3. Select Offhand Positioner.
 4. Click Configure.
-5. Leave X and Y blank to use the vanilla position, or enter your desired X and Y coordinates.
+5. Set X and/or Y as percentages of screen width/height; leave either blank to keep that axis at its vanilla position.
 6. Click **Save Changes** to apply and save your settings.
 
 ### Coordinates
@@ -69,7 +69,7 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 - Coordinates are percentages (0-100) of screen width and height, measured from the top-left corner.
 - The offhand slot is clamped to stay on-screen at any GUI scale or resolution, with the same 1 px bottom background clip as vanilla; saved values are not changed by display changes.
 
-By default, the offhand uses its vanilla position (both X and Y blank).
+By default, the offhand uses its vanilla position (both X and Y blank). You can set only X, only Y, or both.
 
 ### Resetting
 
@@ -81,7 +81,7 @@ Your settings are stored in:
 
 `config/offhand-positioner.json`
 
-Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom percentage coordinates are saved as `{"version": 1, "x": ..., "y": ...}`. Older pixel-based configs are migrated once on load.
+Changes are only persisted when you click Save Changes. Vanilla positioning is saved as `{}`; custom percentage coordinates are saved as `{"version": 1, "x": ..., "y": ...}` with either `x` or `y` optional. Older pixel-based configs are migrated once on load.
 
 ## Development
 

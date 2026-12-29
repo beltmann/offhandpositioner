@@ -16,9 +16,14 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(Hud.class)
 public abstract class HudMixin {
 
-    private static boolean hasCustomPosition() {
+    private static boolean hasCustomX() {
         return OffhandPositionerClient.CONFIG != null
-                && OffhandPositionerClient.CONFIG.hasCustomPosition();
+                && OffhandPositionerClient.CONFIG.hasCustomX();
+    }
+
+    private static boolean hasCustomY() {
+        return OffhandPositionerClient.CONFIG != null
+                && OffhandPositionerClient.CONFIG.hasCustomY();
     }
 
     // Background extends 10 px left, 26 px right, 4 px above, and 20 px below the item origin.
@@ -52,9 +57,8 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftBackground(Args args) {
-        if (!hasCustomPosition()) return;
-        args.set(2, slotX() - 3);
-        args.set(3, slotY() - 4);
+        if (hasCustomX()) args.set(2, slotX() - 3);
+        if (hasCustomY()) args.set(3, slotY() - 4);
     }
 
     // Move the right offhand background.
@@ -67,9 +71,8 @@ public abstract class HudMixin {
             )
     )
     private void moveRightBackground(Args args) {
-        if (!hasCustomPosition()) return;
-        args.set(2, slotX() - 10);
-        args.set(3, slotY() - 4);
+        if (hasCustomX()) args.set(2, slotX() - 10);
+        if (hasCustomY()) args.set(3, slotY() - 4);
     }
 
     // Move the left offhand item.
@@ -82,9 +85,8 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftItem(Args args) {
-        if (!hasCustomPosition()) return;
-        args.set(1, slotX());
-        args.set(2, slotY());
+        if (hasCustomX()) args.set(1, slotX());
+        if (hasCustomY()) args.set(2, slotY());
     }
 
     // Move the right offhand item.
@@ -97,8 +99,7 @@ public abstract class HudMixin {
             )
     )
     private void moveRightItem(Args args) {
-        if (!hasCustomPosition()) return;
-        args.set(1, slotX());
-        args.set(2, slotY());
+        if (hasCustomX()) args.set(1, slotX());
+        if (hasCustomY()) args.set(2, slotY());
     }
 }

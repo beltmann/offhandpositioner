@@ -23,8 +23,16 @@ public final class PositionConfig {
     /** Percentage (0-100) of GUI-scaled screen height. */
     public Integer y;
 
+    public boolean hasCustomX() {
+        return x != null;
+    }
+
+    public boolean hasCustomY() {
+        return y != null;
+    }
+
     public boolean hasCustomPosition() {
-        return x != null && y != null;
+        return hasCustomX() || hasCustomY();
     }
 
     public static PositionConfig load() {
@@ -49,8 +57,12 @@ public final class PositionConfig {
                     }
                     if (loaded.version < 1 && loaded.hasCustomPosition()
                             && screenWidth > 0 && screenHeight > 0) {
-                        loaded.x = Math.clamp((int) Math.round(loaded.x * 100.0 / screenWidth), 0, 100);
-                        loaded.y = Math.clamp((int) Math.round(loaded.y * 100.0 / screenHeight), 0, 100);
+                        if (loaded.hasCustomX()) {
+                            loaded.x = Math.clamp((int) Math.round(loaded.x * 100.0 / screenWidth), 0, 100);
+                        }
+                        if (loaded.hasCustomY()) {
+                            loaded.y = Math.clamp((int) Math.round(loaded.y * 100.0 / screenHeight), 0, 100);
+                        }
                         loaded.version = 1;
                         try {
                             loaded.save(file);

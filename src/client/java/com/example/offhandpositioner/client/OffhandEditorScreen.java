@@ -66,15 +66,6 @@ public final class OffhandEditorScreen extends Screen {
         int controlX = right - resetWidth - 4 - controlWidth;
         int resetX = right - resetWidth;
 
-        int topY = 12;
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose())
-                .bounds(left, topY, 100, 20)
-                .build());
-
-        addRenderableWidget(Button.builder(Component.literal("Save Changes"), button -> saveDraft())
-                .bounds(right - 100, topY, 100, 20)
-                .build());
-
         int rowHeight = 20;
         int xRow = 56;
         int yRow = 84;
@@ -97,6 +88,20 @@ public final class OffhandEditorScreen extends Screen {
         hudButton = yesNoButton(() -> draft.showOffhandHud, value -> draft.showOffhandHud = value,
                 controlX, hudRow, controlWidth);
         addRenderableWidget(hudButton);
+
+        int bottomY = this.height - 32;
+        addRenderableWidget(Button.builder(Component.literal("Edit GUI"),
+                        button -> this.minecraft.gui.setScreen(new OffhandPreviewScreen(this, draft)))
+                .bounds((this.width - 120) / 2, bottomY - 32, 120, rowHeight)
+                .build());
+
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose())
+                .bounds(left, bottomY, 100, rowHeight)
+                .build());
+
+        addRenderableWidget(Button.builder(Component.literal("Save Changes"), button -> saveDraft())
+                .bounds(right - 100, bottomY, 100, rowHeight)
+                .build());
 
         updateEnabledState();
     }
@@ -172,21 +177,16 @@ public final class OffhandEditorScreen extends Screen {
         return stack;
     }
 
-    /** Renders the offhand slot over the full GUI from temporary settings, using gameplay math. */
-    static void renderPreview(GuiGraphicsExtractor graphics, PositionConfig draft) {
+    static boolean isLeftHand() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft == null || draft == null) return;
-        if (draft.enabled && !draft.showOffhandHud) return;
+        if (minecraft == null || minecraft.player == null) return true;
+        return minecraft.player.getMainArm().getOpposite() == HumanoidArm.LEFT;
+    }
 
+    /** Item origin for the temporary settings, using the same percentage and clamping math as gameplay. */
+    static int[] previewOrigin(PositionConfig draft, int width, int height, boolean leftHand) {
         Integer xPercent = draft.enabled ? draft.x : null;
         Integer yPercent = draft.enabled ? draft.y : null;
-
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
-        HumanoidArm offhandArm = minecraft.player == null
-                ? HumanoidArm.LEFT
-                : minecraft.player.getMainArm().getOpposite();
-        boolean leftHand = offhandArm == HumanoidArm.LEFT;
 
         int x = xPercent != null
                 ? OffhandPositionerClient.slotX(xPercent, width)
@@ -194,6 +194,21 @@ public final class OffhandEditorScreen extends Screen {
         int y = yPercent != null
                 ? OffhandPositionerClient.slotY(yPercent, height)
                 : height - 19;
+        return new int[] { x, y };
+    }
+
+    /** Renders the offhand slot over the full GUI from temporary settings, using gameplay math. */
+    static void renderPreview(GuiGraphicsExtractor graphics, PositionConfig draft) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft == null || draft == null) return;
+        if (draft.enabled && !draft.showOffhandHud) return;
+
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        boolean leftHand = isLeftHand();
+        int[] origin = previewOrigin(draft, width, height, leftHand);
+        int x = origin[0];
+        int y = origin[1];
 
         graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
@@ -221,6 +236,8 @@ public final class OffhandEditorScreen extends Screen {
             int mouseY,
             float partialTick
     ) {
+        // Draw the preview behind widgets so it never covers buttons or labels.
+        renderPreview(graphics, draft);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         int center = this.width / 2;
@@ -236,10 +253,8 @@ public final class OffhandEditorScreen extends Screen {
         graphics.text(this.font, "Show Offhand HUD", left, top + 89, 0xFFFFFFFF);
 
         if (!status.isEmpty()) {
-            graphics.centeredText(this.font, status, center, this.height - 70, 0xFFFF5555);
+            graphics.centeredText(this.font, status, center, this.height - 84, 0xFFFF5555);
         }
-
-        renderPreview(graphics, draft);
     }
 
     @Override

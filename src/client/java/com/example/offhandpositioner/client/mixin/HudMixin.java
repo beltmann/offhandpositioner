@@ -2,6 +2,7 @@
 package com.example.offhandpositioner.client.mixin;
 import com.example.offhandpositioner.client.OffhandEditorScreen;
 import com.example.offhandpositioner.client.OffhandPositionerClient;
+import com.example.offhandpositioner.client.OffhandPreviewScreen;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.DeltaTracker;
@@ -31,7 +32,8 @@ public abstract class HudMixin {
     }
 
     private static boolean isEditing() {
-        return Minecraft.getInstance().gui.screen() instanceof OffhandEditorScreen;
+        Screen screen = Minecraft.getInstance().gui.screen();
+        return screen instanceof OffhandEditorScreen || screen instanceof OffhandPreviewScreen;
     }
 
     private static boolean isModEnabled() {

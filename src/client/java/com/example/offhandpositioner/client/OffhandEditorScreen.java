@@ -27,7 +27,7 @@ public final class OffhandEditorScreen extends Screen {
             Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
     private static final Identifier HOTBAR_OFFHAND_RIGHT_SPRITE =
             Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
-    private static final ItemStack PREVIEW_ITEM = createPreviewItem();
+    private static ItemStack previewItem;
 
     private final Screen parent;
     private final PositionConfig draft = new PositionConfig();
@@ -241,6 +241,11 @@ public final class OffhandEditorScreen extends Screen {
         }
     }
 
+    private static ItemStack getPreviewItem() {
+        if (previewItem == null) previewItem = createPreviewItem();
+        return previewItem;
+    }
+
     private static ItemStack createPreviewItem() {
         ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
         stack.set(DataComponents.DAMAGE, 40);
@@ -289,7 +294,7 @@ public final class OffhandEditorScreen extends Screen {
         ItemStack previewStack = minecraft.player != null
                 ? minecraft.player.getOffhandItem()
                 : ItemStack.EMPTY;
-        if (previewStack.isEmpty()) previewStack = PREVIEW_ITEM;
+        if (previewStack.isEmpty()) previewStack = getPreviewItem();
 
         if (minecraft.player != null) {
             graphics.item(minecraft.player, previewStack, x, y, 1);

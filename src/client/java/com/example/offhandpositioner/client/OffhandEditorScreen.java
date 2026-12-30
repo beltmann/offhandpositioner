@@ -1,11 +1,14 @@
 
 package com.example.offhandpositioner.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -30,6 +33,16 @@ public final class OffhandEditorScreen extends Screen {
     private final PositionConfig draft = new PositionConfig();
 
     private Button hudButton;
+    private int panelLeft;
+    private int panelRight;
+    private int xTextY;
+    private int yTextY;
+    private int enableTextY;
+    private int hudTextY;
+    private boolean hideMenu;
+    private boolean draggingSlot;
+    private double grabOffsetX;
+    private double grabOffsetY;
     private String status = "";
 
     public OffhandEditorScreen(Screen parent) {
@@ -49,42 +62,155 @@ public final class OffhandEditorScreen extends Screen {
         return true;
     }
 
+    /** Returns [startX, width0, width1, ..., gap] for centred buttons that shrink on narrow screens. */
+    static int[] layoutButtons(int screenWidth, int margin, int maxGap, int... preferred) {
+        int available = Math.max(preferred.length * 20, screenWidth - 2 * margin);
+        int gap = Math.max(2, Math.min(maxGap, available / (preferred.length * 5)));
+        int usable = available - gap * (preferred.length - 1);
+        int totalPref = 0;
+        for (int w : preferred) totalPref += w;
+
+        int[] widths = new int[preferred.length];
+        int assigned = 0;
+        for (int i = 0; i < preferred.length; i++) {
+            widths[i] = i == preferred.length - 1
+                    ? Math.max(16, usable - assigned)
+                    : Math.max(20, Math.round(preferred[i] * (float) usable / totalPref));
+            assigned += widths[i];
+        }
+
+        int total = assigned + gap * (preferred.length - 1);
+        int[] result = new int[preferred.length + 2];
+        result[0] = (screenWidth - total) / 2;
+        System.arraycopy(widths, 0, result, 1, widths.length);
+        result[result.length - 1] = gap;
+        return result;
+    }
+
     @Override
     protected void init() {
         super.init();
+        if (hideMenu) return;
 
-        int panelWidth = Math.min(this.width - 20, 360);
-        int left = (this.width - panelWidth) / 2;
-        int right = left + panelWidth;
-        int controlWidth = Math.min(120, panelWidth / 2);
-        int controlX = right - controlWidth;
-
+        int margin = 6;
         int rowHeight = 20;
-        int enableRow = 112;
-        int hudRow = 140;
+        int panelWidth = Math.min(this.width - 2 * margin, 360);
+        panelLeft = (this.width - panelWidth) / 2;
+        panelRight = panelLeft + panelWidth;
+        int controlWidth = Math.min(120, Math.max(60, panelWidth / 2));
+        int controlX = panelRight - controlWidth;
+
+        int dividerY = Math.max(20, Math.min(34, this.height / 5));
+        int top = dividerY + 10;
+        int bottomY = this.height - rowHeight - 6;
+        int rowStep = Math.clamp((bottomY - top - 8) / 4, rowHeight, 28);
+
+        xTextY = top + 3;
+        yTextY = top + rowStep + 3;
+        enableTextY = top + rowStep * 2 + 3;
+        hudTextY = top + rowStep * 3 + 3;
 
         addRenderableWidget(yesNoButton(() -> draft.enabled, value -> draft.enabled = value,
-                controlX, enableRow, controlWidth));
+                controlX, top + rowStep * 2, controlWidth));
 
         hudButton = yesNoButton(() -> draft.showOffhandHud, value -> draft.showOffhandHud = value,
-                controlX, hudRow, controlWidth);
+                controlX, top + rowStep * 3, controlWidth);
         addRenderableWidget(hudButton);
 
-        int bottomY = this.height - 32;
-        addRenderableWidget(Button.builder(Component.literal("Edit GUI"),
-                        button -> this.minecraft.gui.setScreen(new OffhandPreviewScreen(this, draft)))
-                .bounds((this.width - 120) / 2, bottomY - 32, 120, rowHeight)
-                .build());
-
+        int[] row = layoutButtons(this.width, margin, 8, 100, 80, 100, 100);
+        int x = row[0];
+        int gap = row[row.length - 1];
         addRenderableWidget(Button.builder(Component.literal("Cancel"), button -> onClose())
-                .bounds(left, bottomY, 100, rowHeight)
+                .bounds(x, bottomY, row[1], rowHeight)
                 .build());
+        x += row[1] + gap;
+
+        addRenderableWidget(Button.builder(Component.literal("Revert"), button -> resetDraft())
+                .bounds(x, bottomY, row[2], rowHeight)
+                .build());
+        x += row[2] + gap;
+
+        addRenderableWidget(Button.builder(Component.literal("Hide Menu"),
+                        button -> setHideMenu(true))
+                .bounds(x, bottomY, row[3], rowHeight)
+                .build());
+        x += row[3] + gap;
 
         addRenderableWidget(Button.builder(Component.literal("Save Changes"), button -> saveDraft())
-                .bounds(right - 100, bottomY, 100, rowHeight)
+                .bounds(x, bottomY, row[4], rowHeight)
                 .build());
 
         updateEnabledState();
+    }
+
+    private void resetDraft() {
+        PositionConfig saved = OffhandPositionerClient.CONFIG;
+        draft.x = saved != null ? saved.x : null;
+        draft.y = saved != null ? saved.y : null;
+        draft.enabled = saved == null || saved.enabled;
+        draft.showOffhandHud = saved == null || saved.showOffhandHud;
+        status = "";
+        rebuildWidgets();
+    }
+
+    private void setHideMenu(boolean hidden) {
+        hideMenu = hidden;
+        draggingSlot = false;
+        rebuildWidgets();
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubledClick) {
+        if (!hideMenu) return super.mouseClicked(event, doubledClick);
+
+        if (event.button() != 0 || !draft.enabled || !draft.showOffhandHud) {
+            setHideMenu(false);
+            return true;
+        }
+
+        boolean leftHand = isLeftHand();
+        int[] origin = previewOrigin(draft, this.width, this.height, leftHand);
+        int bgX = origin[0] - (leftHand ? 3 : 10);
+        int bgY = origin[1] - 4;
+
+        if (event.x() >= bgX && event.x() <= bgX + 29 && event.y() >= bgY && event.y() <= bgY + 24) {
+            draggingSlot = true;
+            grabOffsetX = event.x() - origin[0];
+            grabOffsetY = event.y() - origin[1];
+            return true;
+        }
+        setHideMenu(false);
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (hideMenu && draggingSlot) {
+            int x = (int) Math.round(event.x() - grabOffsetX);
+            int y = (int) Math.round(event.y() - grabOffsetY);
+            draft.x = Math.clamp((int) Math.round(x / (double) this.width * 100.0), 0, 100);
+            draft.y = Math.clamp((int) Math.round(y / (double) this.height * 100.0), 0, 100);
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (hideMenu && draggingSlot) {
+            draggingSlot = false;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (hideMenu && event.key() == InputConstants.KEY_ESCAPE) {
+            setHideMenu(false);
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     private Button yesNoButton(BooleanSupplier getter, Consumer<Boolean> setter, int x, int y, int width) {
@@ -183,26 +309,33 @@ public final class OffhandEditorScreen extends Screen {
         // Draw the preview behind widgets so it never covers buttons or labels.
         renderPreview(graphics, draft);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        if (hideMenu) {
+            graphics.centeredText(this.font, "Click anywhere or press Esc to return",
+                    this.width / 2, 8, 0xFFFFFFFF);
+            String xText = draft.x != null ? draft.x + "%" : "Vanilla";
+            String yText = draft.y != null ? draft.y + "%" : "Vanilla";
+            graphics.centeredText(this.font, "X: " + xText + "   Y: " + yText,
+                    this.width / 2, 24, 0xFFBBBBBB);
+            return;
+        }
 
         int center = this.width / 2;
-        int panelWidth = Math.min(this.width - 20, 360);
-        int left = (this.width - panelWidth) / 2;
-        int right = left + panelWidth;
+        int dividerY = Math.max(20, Math.min(34, this.height / 5));
 
-        graphics.centeredText(this.font, this.title, center, 15, 0xFFFFFFFF);
-        graphics.fill(RenderPipelines.GUI, 0, 40, this.width, 41, 0x55FFFFFF);
+        graphics.centeredText(this.font, this.title, center, Math.max(4, dividerY - 19), 0xFFFFFFFF);
+        graphics.fill(RenderPipelines.GUI, 0, dividerY, this.width, dividerY + 1, 0x55FFFFFF);
 
         String xText = draft.x != null ? draft.x + "%" : "Vanilla";
         String yText = draft.y != null ? draft.y + "%" : "Vanilla";
-        graphics.text(this.font, "X Position", left, 61, 0xFFFFFFFF);
-        graphics.text(this.font, xText, right - this.font.width(xText), 61, 0xFFBBBBBB);
-        graphics.text(this.font, "Y Position", left, 89, 0xFFFFFFFF);
-        graphics.text(this.font, yText, right - this.font.width(yText), 89, 0xFFBBBBBB);
-        graphics.text(this.font, "Enable Mod", left, 117, 0xFFFFFFFF);
-        graphics.text(this.font, "Show Offhand HUD", left, 145, 0xFFFFFFFF);
+        graphics.text(this.font, "X Position", panelLeft, xTextY, 0xFFFFFFFF);
+        graphics.text(this.font, xText, panelRight - this.font.width(xText), xTextY, 0xFFBBBBBB);
+        graphics.text(this.font, "Y Position", panelLeft, yTextY, 0xFFFFFFFF);
+        graphics.text(this.font, yText, panelRight - this.font.width(yText), yTextY, 0xFFBBBBBB);
+        graphics.text(this.font, "Enable Mod", panelLeft, enableTextY, 0xFFFFFFFF);
+        graphics.text(this.font, "Show Offhand HUD", panelLeft, hudTextY, 0xFFFFFFFF);
 
         if (!status.isEmpty()) {
-            graphics.centeredText(this.font, status, center, this.height - 84, 0xFFFF5555);
+            graphics.centeredText(this.font, status, center, this.height - 50, 0xFFFF5555);
         }
     }
 

@@ -2,7 +2,7 @@
 
 A client-side Fabric mod that lets you move the vanilla offhand HUD slot to custom X/Y coordinates.
 
-> **Beta (`0.4.0-beta`):** Stable `1.0.0` will include additional quality-of-life features.
+> **Beta (`0.5.5-beta`):** Stable `1.0.0` will include additional quality-of-life features.
 
 Created because I didn't like the vanilla offhand position interfering with my armor status HUD.
 
@@ -59,9 +59,9 @@ May have to change uku's armor hud settings from "Offhand slot: ADHERE" to "Offh
 2. Open the Mods menu.
 3. Select Offhand Positioner.
 4. Click Configure.
-5. Click **Edit GUI** to open the dimmed full-screen view and drag the offhand slot directly; dragging updates the integer X/Y percentages shown on the main screen and is clamped on-screen.
+5. Click **Hide Menu** to temporarily hide the menu and drag the offhand slot directly over the dimmed world; dragging sets integer X/Y percentages (shown at the top), clamped on-screen. Click anywhere or press **Esc** to restore the menu.
 6. Toggle **Enable Mod** and **Show Offhand HUD** with their Yes/No buttons; offhand item use is unaffected.
-7. Click **Save Changes** to apply and save, or **Cancel** to discard changes.
+7. Click **Revert** to restore unsaved edits to the last saved settings without closing the menu, **Save Changes** to apply and save, or **Cancel** to discard changes and close.
 
 ### Coordinates
 

@@ -38,25 +38,19 @@ public abstract class HudMixin {
                 || !OffhandPositionerClient.CONFIG.showOffhandHud;
     }
 
-    // Background extends 10 px left, 26 px right, 4 px above, and 20 px below the item origin.
-    private static final int MARGIN_LEFT = 10;
-    private static final int MARGIN_RIGHT = 26;
-    private static final int MARGIN_TOP = 4;
-    // Vanilla item Y is guiHeight - 19, leaving the background's bottom pixel clipped as in vanilla.
-    private static final int MARGIN_BOTTOM = 19;
-
-    // Resolve percentage coordinates against the current GUI-scaled screen, then clamp the
-    // shared origin so both the item and the background fit on screen for either main arm.
+    // Resolve percentage coordinates against the current GUI-scaled screen with shared clamping.
     private static int slotX() {
-        int width = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-        int x = (int) Math.round(OffhandPositionerClient.CONFIG.x / 100.0 * width);
-        return Math.clamp(x, MARGIN_LEFT, Math.max(MARGIN_LEFT, width - MARGIN_RIGHT));
+        return OffhandPositionerClient.slotX(
+                OffhandPositionerClient.CONFIG.x,
+                Minecraft.getInstance().getWindow().getGuiScaledWidth()
+        );
     }
 
     private static int slotY() {
-        int height = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-        int y = (int) Math.round(OffhandPositionerClient.CONFIG.y / 100.0 * height);
-        return Math.clamp(y, MARGIN_TOP, Math.max(MARGIN_TOP, height - MARGIN_BOTTOM));
+        return OffhandPositionerClient.slotY(
+                OffhandPositionerClient.CONFIG.y,
+                Minecraft.getInstance().getWindow().getGuiScaledHeight()
+        );
     }
 
     // Hide, move, or restore vanilla position for the left offhand background.

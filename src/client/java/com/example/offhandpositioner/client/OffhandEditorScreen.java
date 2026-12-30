@@ -6,11 +6,22 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.io.IOException;
 
 public final class OffhandEditorScreen extends Screen {
+
+    private static final Identifier HOTBAR_OFFHAND_LEFT_SPRITE =
+            Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
+    private static final Identifier HOTBAR_OFFHAND_RIGHT_SPRITE =
+            Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
 
     private final Screen parent;
 
@@ -91,6 +102,60 @@ public final class OffhandEditorScreen extends Screen {
                         .build()
         );
         updateEnabledState();
+    }
+
+    private static Integer parsePercentage(String text) {
+        try {
+            int value = Integer.parseInt(text.trim());
+            return value >= 0 && value <= 100 ? value : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private void renderPreview(GuiGraphicsExtractor graphics) {
+        if (this.minecraft == null) return;
+
+        boolean enabled = enableCheckbox.selected();
+        if (enabled && !visibilityCheckbox.selected()) return;
+
+        Integer xPercent = enabled ? parsePercentage(xInput.getValue()) : null;
+        Integer yPercent = enabled ? parsePercentage(yInput.getValue()) : null;
+
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        HumanoidArm offhandArm = this.minecraft.player == null
+                ? HumanoidArm.LEFT
+                : this.minecraft.player.getMainArm().getOpposite();
+        boolean leftHand = offhandArm == HumanoidArm.LEFT;
+
+        int x = xPercent != null
+                ? OffhandPositionerClient.slotX(xPercent, width)
+                : width / 2 + (leftHand ? -117 : 101);
+        int y = yPercent != null
+                ? OffhandPositionerClient.slotY(yPercent, height)
+                : height - 19;
+
+        graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                leftHand ? HOTBAR_OFFHAND_LEFT_SPRITE : HOTBAR_OFFHAND_RIGHT_SPRITE,
+                x - (leftHand ? 3 : 10), y - 4, 29, 24
+        );
+
+        ItemStack previewStack = this.minecraft.player != null
+                ? this.minecraft.player.getOffhandItem()
+                : ItemStack.EMPTY;
+        if (previewStack.isEmpty()) {
+            previewStack = new ItemStack(Items.DIAMOND_SWORD);
+            previewStack.set(DataComponents.DAMAGE, 40);
+        }
+
+        if (this.minecraft.player != null) {
+            graphics.item(this.minecraft.player, previewStack, x, y, 1);
+        } else {
+            graphics.fakeItem(previewStack, x, y, 1);
+        }
+        graphics.itemDecorations(this.font, previewStack, x, y);
     }
 
     private void updateEnabledState() {
@@ -196,6 +261,8 @@ public final class OffhandEditorScreen extends Screen {
         graphics.centeredText(
                 this.font, status, center, this.height - 75, 0xFFFFFFFF
         );
+
+        renderPreview(graphics);
     }
 
     @Override

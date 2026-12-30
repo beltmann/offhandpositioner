@@ -4,7 +4,6 @@ package com.example.offhandpositioner.client;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -30,10 +29,6 @@ public final class OffhandEditorScreen extends Screen {
     private final Screen parent;
     private final PositionConfig draft = new PositionConfig();
 
-    private PositionSlider xSlider;
-    private PositionSlider ySlider;
-    private Button xResetButton;
-    private Button yResetButton;
     private Button hudButton;
     private String status = "";
 
@@ -61,26 +56,12 @@ public final class OffhandEditorScreen extends Screen {
         int panelWidth = Math.min(this.width - 20, 360);
         int left = (this.width - panelWidth) / 2;
         int right = left + panelWidth;
-        int resetWidth = 48;
         int controlWidth = Math.min(120, panelWidth / 2);
-        int controlX = right - resetWidth - 4 - controlWidth;
-        int resetX = right - resetWidth;
+        int controlX = right - controlWidth;
 
         int rowHeight = 20;
-        int xRow = 56;
-        int yRow = 84;
         int enableRow = 112;
         int hudRow = 140;
-
-        xSlider = addRenderableWidget(new PositionSlider(controlX, xRow, controlWidth, true));
-        xResetButton = addRenderableWidget(Button.builder(Component.literal("Reset"), button -> {
-            xSlider.resetToVanilla();
-        }).bounds(resetX, xRow, resetWidth, rowHeight).build());
-
-        ySlider = addRenderableWidget(new PositionSlider(controlX, yRow, controlWidth, false));
-        yResetButton = addRenderableWidget(Button.builder(Component.literal("Reset"), button -> {
-            ySlider.resetToVanilla();
-        }).bounds(resetX, yRow, resetWidth, rowHeight).build());
 
         addRenderableWidget(yesNoButton(() -> draft.enabled, value -> draft.enabled = value,
                 controlX, enableRow, controlWidth));
@@ -121,12 +102,7 @@ public final class OffhandEditorScreen extends Screen {
     }
 
     private void updateEnabledState() {
-        boolean enabled = draft.enabled;
-        xSlider.active = enabled;
-        ySlider.active = enabled;
-        xResetButton.active = enabled;
-        yResetButton.active = enabled;
-        hudButton.active = enabled;
+        hudButton.active = draft.enabled;
     }
 
     private void saveDraft() {
@@ -136,38 +112,6 @@ public final class OffhandEditorScreen extends Screen {
             onClose();
         } catch (IOException exception) {
             status = "Could not save: " + exception.getMessage();
-        }
-    }
-
-    private final class PositionSlider extends AbstractSliderButton {
-        private final boolean xAxis;
-
-        PositionSlider(int x, int y, int width, boolean xAxis) {
-            super(x, y, width, DEFAULT_HEIGHT, Component.empty(), 0.0);
-            this.xAxis = xAxis;
-            Integer value = xAxis ? draft.x : draft.y;
-            this.value = value != null ? value / 100.0 : 0.0;
-            updateMessage();
-        }
-
-        @Override
-        protected void updateMessage() {
-            Integer value = xAxis ? draft.x : draft.y;
-            this.setMessage(Component.literal(value != null ? value + "%" : "Vanilla"));
-        }
-
-        @Override
-        protected void applyValue() {
-            int percent = (int) Math.round(this.value * 100.0);
-            if (xAxis) draft.x = percent;
-            else draft.y = percent;
-        }
-
-        void resetToVanilla() {
-            if (xAxis) draft.x = null;
-            else draft.y = null;
-            this.value = 0.0;
-            updateMessage();
         }
     }
 
@@ -241,16 +185,21 @@ public final class OffhandEditorScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
         int center = this.width / 2;
-        int left = (this.width - Math.min(this.width - 20, 360)) / 2;
-        int top = 56;
+        int panelWidth = Math.min(this.width - 20, 360);
+        int left = (this.width - panelWidth) / 2;
+        int right = left + panelWidth;
 
         graphics.centeredText(this.font, this.title, center, 15, 0xFFFFFFFF);
         graphics.fill(RenderPipelines.GUI, 0, 40, this.width, 41, 0x55FFFFFF);
 
-        graphics.text(this.font, "X Position", left, top + 5, 0xFFFFFFFF);
-        graphics.text(this.font, "Y Position", left, top + 33, 0xFFFFFFFF);
-        graphics.text(this.font, "Enable Mod", left, top + 61, 0xFFFFFFFF);
-        graphics.text(this.font, "Show Offhand HUD", left, top + 89, 0xFFFFFFFF);
+        String xText = draft.x != null ? draft.x + "%" : "Vanilla";
+        String yText = draft.y != null ? draft.y + "%" : "Vanilla";
+        graphics.text(this.font, "X Position", left, 61, 0xFFFFFFFF);
+        graphics.text(this.font, xText, right - this.font.width(xText), 61, 0xFFBBBBBB);
+        graphics.text(this.font, "Y Position", left, 89, 0xFFFFFFFF);
+        graphics.text(this.font, yText, right - this.font.width(yText), 89, 0xFFBBBBBB);
+        graphics.text(this.font, "Enable Mod", left, 117, 0xFFFFFFFF);
+        graphics.text(this.font, "Show Offhand HUD", left, 145, 0xFFFFFFFF);
 
         if (!status.isEmpty()) {
             graphics.centeredText(this.font, status, center, this.height - 84, 0xFFFF5555);

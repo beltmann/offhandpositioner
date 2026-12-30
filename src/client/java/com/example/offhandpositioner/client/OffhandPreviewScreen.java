@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 /** Full-screen draggable preview of the temporary offhand position over the unobstructed world. */
@@ -32,7 +33,8 @@ public final class OffhandPreviewScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        // Leave the world unobstructed so the slot matches its in-game appearance.
+        // Dim the world so the Edit GUI screen reads clearly as a menu while keeping it visible.
+        graphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x60000000);
     }
 
     @Override

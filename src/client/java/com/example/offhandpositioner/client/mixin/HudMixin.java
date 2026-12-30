@@ -1,5 +1,6 @@
 
 package com.example.offhandpositioner.client.mixin;
+import com.example.offhandpositioner.client.OffhandEditorScreen;
 import com.example.offhandpositioner.client.OffhandPositionerClient;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -7,6 +8,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +28,10 @@ public abstract class HudMixin {
     private static boolean hasCustomY() {
         return OffhandPositionerClient.CONFIG != null
                 && OffhandPositionerClient.CONFIG.hasCustomY();
+    }
+
+    private static boolean isEditing() {
+        return Minecraft.getInstance().gui.screen() instanceof OffhandEditorScreen;
     }
 
     private static boolean isModEnabled() {
@@ -66,6 +72,7 @@ public abstract class HudMixin {
             GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
             int x, int y, int width, int height
     ) {
+        if (isEditing()) return;
         if (isModEnabled()) {
             if (isOffhandHidden()) return;
             if (hasCustomX()) x = slotX() - 3;
@@ -87,6 +94,7 @@ public abstract class HudMixin {
             GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
             int x, int y, int width, int height
     ) {
+        if (isEditing()) return;
         if (isModEnabled()) {
             if (isOffhandHidden()) return;
             if (hasCustomX()) x = slotX() - 10;
@@ -105,6 +113,10 @@ public abstract class HudMixin {
             )
     )
     private void moveLeftItem(Args args) {
+        if (isEditing()) {
+            args.set(5, ItemStack.EMPTY);
+            return;
+        }
         if (!isModEnabled()) return;
         if (isOffhandHidden()) {
             args.set(5, ItemStack.EMPTY);
@@ -124,6 +136,10 @@ public abstract class HudMixin {
             )
     )
     private void moveRightItem(Args args) {
+        if (isEditing()) {
+            args.set(5, ItemStack.EMPTY);
+            return;
+        }
         if (!isModEnabled()) return;
         if (isOffhandHidden()) {
             args.set(5, ItemStack.EMPTY);
